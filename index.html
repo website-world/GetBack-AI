@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <title>GetBack – Barang Hilang & Ditemukan</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ===== RESET & BASE ===== */
+        :root {
+            --paper: #FBF7EF;
+            --paper-card: #FFFDF8;
+            --ink: #211D17;
+            --ink-soft: #6B6255;
+            --ink-faint: #A69C8B;
+            --pine: #2A6F4F;
+            --pine-deep: #1E5039;
+            --pine-wash: #E8F0EA;
+            --ochre: #C17817;
+            --ochre-deep: #9C5F0F;
+            --ochre-wash: #FBF0DF;
+            --dusty-blue: #3D5A80;
+            --blue-wash: #E9EEF4;
+            --rust: #B8452F;
+            --rust-wash: #FBEAE5;
+            --line: #E4DACB;
+            --line-soft: #EEE6D8;
+            --shadow-card: 0 1px 2px rgba(33,29,23,0.04), 0 6px 18px rgba(33,29,23,0.07);
+            --shadow-lift: 0 2px 4px rgba(33,29,23,0.06), 0 14px 32px rgba(33,29,23,0.12);
+            --shadow-pin: 0 1px 1px rgba(33,29,23,0.15);
+            --radius: 18px;
+            --radius-sm: 12px;
+            --transition: 0.25s cubic-bezier(0.2, 0.8, 0.4, 1);
+            --success: var(--pine);
+            --danger: var(--rust);
+            --app-bar-height: clamp(58px, 10vw, 76px);
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--paper);
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(33,29,23,0.035) 1px, transparent 0);
+            background-size: 22px 22px;
+            color: var(--ink);
+            font-size: clamp(14px, 2.5vw, 18px);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        img { max-width: 100%; height: auto; display: block; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        ::selection { background: var(--ochre); color: #fff; }
+
+        /* ===== FIXED TOP NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--app-bar-height);
+            background: rgba(251, 247, 239, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            padding: 0 clamp(16px, 3vw, 28px);
+            z-index: 900;
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 10px;
+        }
+
+        .navbar-logo .mark {
+            width: clamp(30px, 5.5vw, 38px);
+            height: clamp(30px, 5.5vw, 38px);
+            border-radius: 9px;
+            background: var(--pine);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+            flex-shrink: 0;
+            box-shadow: var(--shadow-pin);
+            transform: rotate(-3deg);
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(1rem, 2.6vw, 1.35rem);
+            color: var(--ink);
+            letter-spacing: -0.2px;
+        }
+        .logo-text .tag {
+            font-family: var(--font-mono);
+            font-weight: 500;
+            font-size: 0.55em;
+            color: var(--ink-faint);
+            letter-spacing: 0.06em;
+            margin-left: 2px;
+            vertical-align: super;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            background: transparent;
+            padding-top: var(--app-bar-height);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: clamp(14px, 3vw, 32px) clamp(14px, 3vw, 24px) clamp(50px, 8vw, 80px);
+            -webkit-overflow-scrolling: touch;
+            max-width: 760px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== TAB NAVIGASI ===== */
+        .tab-nav-inline {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin-left: auto;
+            flex-wrap: nowrap;
+        }
+        .tab-btn-inline {
+            padding: 8px 16px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: clamp(0.75rem, 1.6vw, 0.88rem);
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+            color: var(--ink-soft);
+        }
+        .tab-btn-inline:hover {
+            background: var(--line-soft);
+            color: var(--ink);
+        }
+        .tab-btn-inline.active {
+            background: var(--ink);
+            color: var(--paper-card);
+        }
+        .tab-btn-inline i { margin-right: 5px; }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content { display: none; animation: fadeSlideIn 0.35s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: var(--paper-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: clamp(18px, 4vw, 34px) clamp(18px, 4vw, 30px);
+            box-shadow: var(--shadow-card);
+            margin-bottom: clamp(16px, 3vw, 22px);
+            position: relative;
+        }
+        .card-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.15rem, 3vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--ink);
+            letter-spacing: -0.2px;
+        }
+        .card-desc {
+            color: var(--ink-soft);
+            font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+            margin-bottom: 20px;
+            line-height: 1.55;
+        }
+        .card-desc strong { color: var(--ink); font-weight: 650; }
+
+        .card-eyebrow {
+            font-family: var(--font-mono);
+            font-size: clamp(0.65rem, 1.3vw, 0.72rem);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+        .card-eyebrow.pine { background: var(--pine-wash); color: var(--pine-deep); }
+        .card-eyebrow.ochre { background: var(--ochre-wash); color: var(--ochre-deep); }
+
+        /* ===== PHOTO UPLOAD ===== */
+        .photo-upload-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: clamp(8px, 1.5vw, 14px);
+            margin-bottom: 8px;
+        }
+        .photo-slot {
+            width: clamp(72px, 15vw, 108px);
+            height: clamp(72px, 15vw, 108px);
+            border: 2px dashed var(--line);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--paper);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .photo-slot:hover {
+            border-color: var(--pine);
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card);
+        }
+        .photo-slot:focus-visible, .btn:focus-visible, .tab-btn-inline:focus-visible,
+        .form-group input:focus-visible, .form-group select:focus-visible, .form-group textarea:focus-visible {
+            outline: 2.5px solid var(--dusty-blue);
+            outline-offset: 2px;
+        }
+        .photo-slot.filled { border-style: solid; border-color: var(--line); }
+        .photo-slot img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+        .photo-slot .add-icon {
+            font-size: clamp(1.4rem, 4vw, 2.1rem);
+            color: var(--ink-faint);
+            transition: var(--transition);
+        }
+        .photo-slot:hover .add-icon { color: var(--pine); }
+        .photo-slot .delete-photo {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: clamp(22px, 4vw, 26px);
+            height: clamp(22px, 4vw, 26px);
+            background: rgba(184,69,47,0.92);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: clamp(0.6rem, 1.2vw, 0.75rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.2s;
+            z-index: 2;
+        }
+        .photo-slot.filled:hover .delete-photo { opacity: 1; }
+        .photo-hint {
+            font-size: clamp(0.74rem, 1.6vw, 0.87rem);
+            color: var(--ink-soft);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .photo-hint i { color: var(--pine); }
+
+        /* ===== FORM ===== */
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: clamp(13px, 2vw, 18px); }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label {
+            font-weight: 650;
+            font-size: clamp(0.74rem, 1.6vw, 0.86rem);
+            color: var(--ink);
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: clamp(10px, 1.8vw, 13px) clamp(12px, 2vw, 15px);
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            font-size: clamp(0.85rem, 1.8vw, 1rem);
+            font-family: var(--font-body);
+            transition: var(--transition);
+            background: var(--paper);
+            color: var(--ink);
+            resize: none;
+            width: 100%;
+        }
+        .form-group textarea { min-height: clamp(70px, 15vw, 100px); }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--pine);
+            box-shadow: 0 0 0 4px var(--pine-wash);
+            background: #fff;
+        }
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B6255' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: clamp(10px, 2vw, 15px) clamp(20px, 4vw, 34px);
+            border: none;
+            border-radius: 11px;
+            font-weight: 650;
+            font-size: clamp(0.8rem, 1.8vw, 0.98rem);
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-body);
+        }
+        .btn-primary {
+            background: var(--pine);
+            color: #fff;
+            box-shadow: 0 1px 2px rgba(30,80,57,0.15), 0 6px 16px rgba(30,80,57,0.22);
+        }
+        .btn-primary:hover { background: var(--pine-deep); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(30,80,57,0.18), 0 10px 22px rgba(30,80,57,0.28); }
+        .btn-accent {
+            background: var(--ochre);
+            color: #fff;
+            box-shadow: 0 1px 2px rgba(156,95,15,0.15), 0 6px 16px rgba(156,95,15,0.22);
+        }
+        .btn-accent:hover { background: var(--ochre-deep); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(156,95,15,0.18), 0 10px 22px rgba(156,95,15,0.28); }
+        .btn-ghost {
+            background: transparent;
+            color: var(--ink);
+            border: 1.5px solid var(--line);
+        }
+        .btn-ghost:hover { border-color: var(--ink); background: var(--line-soft); }
+        .btn:active { transform: scale(0.97); }
+        .btn-full { width: 100%; padding: clamp(12px, 2.5vw, 17px) 16px; font-size: clamp(0.9rem, 2vw, 1.02rem); }
+
+        /* ===== RESULTS ===== */
+        .results-section { margin-top: clamp(18px, 3vw, 26px); }
+        .results-heading {
+            font-family: var(--font-display);
+            margin-bottom: clamp(14px, 2vw, 20px);
+            font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .results-heading strong { color: var(--pine); }
+
+        .result-card {
+            background: var(--paper-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: clamp(15px, 2.5vw, 22px);
+            box-shadow: var(--shadow-card);
+            margin-bottom: clamp(13px, 2vw, 18px);
+            transition: 0.2s;
+            position: relative;
+        }
+        .result-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-1px); }
+        .result-card h4 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(1.02rem, 2.2vw, 1.25rem);
+            margin: 0 0 6px;
+            padding-right: clamp(64px, 13vw, 92px);
+            color: var(--ink);
+        }
+        .result-card > p.result-sub {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: clamp(0.8rem, 1.6vw, 0.9rem);
+        }
+
+        .match-badge {
+            position: absolute;
+            top: clamp(12px, 2vw, 18px);
+            right: clamp(12px, 2vw, 18px);
+            width: clamp(52px, 11vw, 66px);
+            height: clamp(52px, 11vw, 66px);
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            line-height: 1;
+            transform: rotate(-6deg);
+            background: var(--paper-card);
+        }
+        .match-badge .pct { font-size: clamp(0.85rem, 2vw, 1.05rem); }
+        .match-badge .lbl {
+            font-size: clamp(0.42rem, 1vw, 0.5rem);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+        .match-high .match-badge { color: var(--pine); box-shadow: 0 0 0 3px var(--pine-wash); }
+        .match-medium .match-badge { color: var(--ochre-deep); box-shadow: 0 0 0 3px var(--ochre-wash); }
+        .match-low .match-badge { color: var(--ink-faint); box-shadow: 0 0 0 3px var(--line-soft); }
+
+        .result-photos {
+            display: flex;
+            gap: clamp(6px, 1.2vw, 10px);
+            flex-wrap: wrap;
+            margin-top: clamp(9px, 1.5vw, 14px);
+        }
+        .result-photos img {
+            width: clamp(50px, 10vw, 74px);
+            height: clamp(50px, 10vw, 74px);
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--line-soft);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .result-photos img:hover { border-color: var(--pine); transform: scale(1.03); }
+
+        .result-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px 14px;
+            font-size: clamp(0.75rem, 1.5vw, 0.85rem);
+            margin-top: 6px;
+        }
+        @media (max-width: 480px) { .result-info { grid-template-columns: 1fr; gap: 4px; } }
+        .result-info span { color: var(--ink-soft); }
+        .result-info strong { color: var(--ink); }
+        .result-detail p { font-size: clamp(0.8rem, 1.6vw, 0.9rem); line-height: 1.55; }
+
+        /* ===== LOADING ===== */
+        .loading-overlay { display: none; text-align: center; padding: clamp(20px, 5vw, 40px); }
+        .loading-overlay.active { display: block; animation: fadeSlideIn 0.3s ease; }
+        .spinner {
+            width: clamp(34px, 8vw, 48px);
+            height: clamp(34px, 8vw, 48px);
+            border: 3px solid var(--line);
+            border-top-color: var(--pine);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto clamp(10px, 2vw, 16px);
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: var(--ink-soft); font-weight: 550; font-size: clamp(0.85rem, 1.8vw, 1rem); }
+        .loading-sub { color: var(--ink-faint); font-size: clamp(0.7rem, 1.4vw, 0.8rem); margin-top: 4px; font-family: var(--font-mono); }
+
+        /* ===== NO RESULTS ===== */
+        .no-results { text-align: center; padding: clamp(30px, 8vw, 56px) 20px; color: var(--ink-soft); }
+        .no-results .icon-big {
+            font-size: clamp(2.3rem, 7vw, 3.4rem);
+            display: block;
+            margin-bottom: 12px;
+            color: var(--ink-faint);
+        }
+        .no-results h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 2.8vw, 1.4rem); color: var(--ink); }
+        .no-results p { font-size: clamp(0.85rem, 1.8vw, 1rem); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            top: clamp(16px, 3vw, 24px);
+            right: clamp(12px, 2vw, 24px);
+            padding: clamp(12px, 2vw, 16px) clamp(18px, 3vw, 26px);
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 1100;
+            box-shadow: var(--shadow-lift);
+            animation: slideInRight 0.4s ease, fadeOut 0.4s ease 2.8s forwards;
+            font-size: clamp(0.8rem, 1.6vw, 0.95rem);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 90%;
+        }
+        .toast.success { background: var(--pine-deep); }
+        .toast.error { background: var(--rust); }
+        @keyframes slideInRight { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(33, 29, 23, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.25s ease;
+            padding: 16px;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: var(--paper-card);
+            border-radius: var(--radius);
+            padding: clamp(20px, 4vw, 30px);
+            max-width: 95%;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(33,29,23,0.28);
+            position: relative;
+            animation: popIn 0.3s ease;
+            border: 1px solid var(--line);
+        }
+        @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-close {
+            position: absolute;
+            top: clamp(8px, 1.5vw, 14px);
+            right: clamp(8px, 1.5vw, 14px);
+            background: none;
+            border: none;
+            font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+            cursor: pointer;
+            color: var(--ink-faint);
+            transition: var(--transition);
+            width: clamp(30px, 5vw, 38px);
+            height: clamp(30px, 5vw, 38px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: var(--line-soft); color: var(--ink); }
+        .modal img.large-preview {
+            width: 100%;
+            max-height: clamp(200px, 50vh, 400px);
+            object-fit: contain;
+            border-radius: 12px;
+            background: var(--paper);
+            margin-bottom: 12px;
+        }
+
+        /* ===== PHOTO PICKER MODAL ===== */
+        .picker-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 20px;
+            border: 1.5px solid var(--line);
+            border-radius: 14px;
+            background: var(--paper);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font-body);
+            font-weight: 600;
+            color: var(--ink);
+            min-width: 100px;
+        }
+        .picker-option:hover {
+            border-color: var(--pine);
+            box-shadow: var(--shadow-card);
+            transform: translateY(-2px);
+            background: #fff;
+        }
+        .picker-option i { color: var(--pine); }
+
+        /* ===== HOME PAGE SPECIFIC ===== */
+        .hero-card {
+            text-align: center;
+            padding-top: clamp(28px, 6vw, 46px);
+            padding-bottom: clamp(28px, 6vw, 46px);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-mark {
+            width: clamp(56px, 12vw, 76px);
+            height: clamp(56px, 12vw, 76px);
+            border-radius: 18px;
+            background: var(--pine);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5rem, 4vw, 2.1rem);
+            margin: 0 auto 18px;
+            transform: rotate(-4deg);
+            box-shadow: 0 4px 0 var(--pine-deep), var(--shadow-card);
+        }
+        .hero-card h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.9rem, 5.5vw, 2.7rem);
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--ink);
+        }
+        .hero-card .lede {
+            color: var(--ink-soft);
+            font-size: clamp(0.92rem, 2vw, 1.1rem);
+            margin-bottom: 28px;
+            line-height: 1.6;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hero-card .lede strong { color: var(--ink); font-family: var(--font-display); font-weight: 600; }
+
+        .feature-row {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: clamp(12px, 2vw, 16px) 0;
+        }
+        .feature-row + .feature-row { border-top: 1px solid var(--line-soft); }
+        .feature-icon {
+            width: clamp(38px, 7vw, 46px);
+            height: clamp(38px, 7vw, 46px);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+        }
+        .feature-icon.pine { background: var(--pine-wash); color: var(--pine-deep); }
+        .feature-icon.ochre { background: var(--ochre-wash); color: var(--ochre-deep); }
+        .feature-icon.blue { background: var(--blue-wash); color: var(--dusty-blue); }
+        .feature-row strong { font-family: var(--font-display); font-size: clamp(0.95rem, 2vw, 1.08rem); color: var(--ink); font-weight: 650; }
+        .feature-row span.desc { color: var(--ink-soft); font-size: clamp(0.8rem, 1.7vw, 0.92rem); display: block; margin-top: 2px; line-height: 1.5; }
+
+        .goal-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .goal-list li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            color: var(--ink-soft);
+            font-size: clamp(0.83rem, 1.7vw, 0.95rem);
+            line-height: 1.5;
+        }
+        .goal-list li i { color: var(--pine); margin-top: 3px; flex-shrink: 0; font-size: 0.85em; }
+
+        .cta-card {
+            text-align: center;
+            background: var(--pine);
+            color: #fff;
+            border: none;
+        }
+        .cta-card .card-title { color: #fff; }
+        .cta-card .card-desc { color: rgba(255,255,255,0.82); }
+        .cta-card .card-desc strong { color: #fff; }
+        .cta-icon { font-size: clamp(1.6rem, 4vw, 2.1rem); margin-bottom: 8px; }
+        .cta-card .btn-ghost { background: #fff; color: var(--pine-deep); border-color: #fff; }
+        .cta-card .btn-ghost:hover { background: var(--pine-wash); }
+
+        /* ===== SEMBUNYIKAN SCROLL BAR ===== */
+        /* WebKit (Chrome, Safari, Edge) */
+        .main-content::-webkit-scrollbar,
+        .modal::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            background: transparent;
+        }
+
+        /* Firefox */
+        .main-content,
+        .modal {
+            scrollbar-width: none;
+        }
+
+        /* IE/Edge Legacy */
+        .main-content,
+        .modal {
+            -ms-overflow-style: none;
+        }
+
+        /* ===== RESPONSIVE TWEAKS (Mobile & Tablet) ===== */
+
+        /* Navbar: pada layar < 600px, sembunyikan teks tab */
+        @media (max-width: 600px) {
+            .tab-btn-inline span {
+                display: none;
+            }
+            .tab-btn-inline i {
+                font-size: 1.2rem;
+                margin: 0;
+            }
+            .tab-btn-inline {
+                padding: 8px 10px;
+                font-size: 0;
+                min-width: 44px;
+                justify-content: center;
+            }
+            .navbar {
+                padding: 0 10px;
+                height: auto;
+                min-height: var(--app-bar-height);
+                flex-wrap: nowrap;
+            }
+            .navbar-logo .logo-text {
+                font-size: 0.9rem;
+            }
+            .navbar-logo .mark {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Main content: padding lebih kecil untuk layar kecil */
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 12px 10px 40px;
+                max-width: 100%;
+            }
+            .card {
+                padding: 14px 12px;
+                border-radius: 14px;
+            }
+            .card-title {
+                font-size: 1.1rem;
+            }
+            .hero-card h1 {
+                font-size: 1.6rem;
+            }
+            .photo-slot {
+                width: 60px;
+                height: 60px;
+            }
+            .result-card h4 {
+                font-size: 0.95rem;
+                padding-right: 48px;
+            }
+            .match-badge {
+                width: 44px;
+                height: 44px;
+            }
+            .match-badge .pct {
+                font-size: 0.7rem;
+            }
+            .match-badge .lbl {
+                font-size: 0.35rem;
+            }
+            .result-info {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 0.85rem;
+                padding: 8px 10px;
+            }
+            .btn {
+                font-size: 0.85rem;
+                padding: 10px 14px;
+            }
+            .modal {
+                padding: 16px;
+                max-width: 98%;
+            }
+            .picker-option {
+                padding: 14px;
+                min-width: 80px;
+                font-size: 0.8rem;
+            }
+            .picker-option i {
+                font-size: 1.4rem !important;
+            }
+        }
+
+        /* Layar sangat kecil (≤ 360px) */
+        @media (max-width: 360px) {
+            html {
+                font-size: 13px;
+            }
+            .navbar-logo .logo-text {
+                font-size: 0.8rem;
+            }
+            .tab-btn-inline {
+                padding: 6px 6px;
+                min-width: 36px;
+            }
+            .hero-mark {
+                width: 48px;
+                height: 48px;
+                font-size: 1.2rem;
+            }
+            .feature-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .feature-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 0.8rem;
+            }
+            .result-photos img {
+                width: 44px;
+                height: 44px;
+            }
+        }
+
+        /* Modal foto picker: tombol lebih rapat di layar kecil */
+        @media (max-width: 480px) {
+            #photo-picker-modal .modal {
+                max-width: 280px;
+            }
+            #photo-picker-modal .picker-option {
+                padding: 12px 10px;
+                min-width: 70px;
+            }
+        }
+
+        /* Orientasi landscape pada ponsel */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .navbar {
+                min-height: 50px;
+            }
+            .main-content {
+                padding-top: 60px;
+            }
+        }
+
+        /* ===== DESKTOP ENHANCEMENTS (≥1024px) ===== */
+        @media (min-width: 1024px) {
+            /* Main container wider, centered */
+            .main-content {
+                max-width: 960px;
+                padding: 32px 40px 60px;
+            }
+
+            /* Cards get more breathing room */
+            .card {
+                padding: 38px 44px;
+                border-radius: 24px;
+                margin-bottom: 28px;
+            }
+
+            /* Larger typography */
+            .card-title {
+                font-size: 1.7rem;
+            }
+            .card-desc {
+                font-size: 1.05rem;
+                line-height: 1.7;
+            }
+            .hero-card h1 {
+                font-size: 2.8rem;
+            }
+            .hero-card .lede {
+                font-size: 1.2rem;
+                max-width: 600px;
+            }
+
+            /* Photo slots larger */
+            .photo-slot {
+                width: 120px;
+                height: 120px;
+                border-radius: 16px;
+            }
+
+            /* Form grid: two columns on desktop */
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 20px 30px;
+            }
+            /* Make description and certain fields span full width */
+            .form-grid .form-group:last-child,
+            .form-grid .form-group:nth-last-child(2) {
+                grid-column: 1 / -1;
+            }
+
+            /* Buttons larger */
+            .btn {
+                font-size: 1.05rem;
+                padding: 14px 40px;
+            }
+            .btn-full {
+                padding: 16px 24px;
+            }
+
+            /* Results: two-column grid for match cards */
+            .results-section {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+            .results-heading {
+                grid-column: 1 / -1;
+                font-size: 1.6rem;
+            }
+            .result-card {
+                margin-bottom: 0;
+            }
+
+            /* Navbar: logo and tabs more spacious */
+            .navbar {
+                padding: 0 40px;
+                height: 80px;
+            }
+            .navbar-logo .mark {
+                width: 44px;
+                height: 44px;
+                font-size: 1.3rem;
+            }
+            .logo-text {
+                font-size: 1.6rem;
+            }
+            .tab-btn-inline {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Extra-large screens (≥1440px) */
+        @media (min-width: 1440px) {
+            .main-content {
+                max-width: 1100px;
+            }
+            .card {
+                padding: 48px 56px;
+            }
+            .photo-slot {
+                width: 140px;
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== FIXED TOP NAVBAR ===== -->
+<nav class="navbar">
+    <a href="#" class="navbar-logo" onclick="event.preventDefault(); switchTab('home');">
+        <span class="mark"><i class="fas fa-hand-holding-heart"></i></span>
+        <span class="logo-text">GetBack<span class="tag">AI</span></span>
+    </a>
+    <div class="tab-nav-inline">
+        <button class="tab-btn-inline active" data-tab="home" aria-label="Beranda">
+            <i class="fas fa-house"></i> <span>Beranda</span>
+        </button>
+        <button class="tab-btn-inline" data-tab="finder" aria-label="Menemukan">
+            <i class="fas fa-box-open"></i> <span>Menemukan</span>
+        </button>
+        <button class="tab-btn-inline" data-tab="seeker" aria-label="Mencari">
+            <i class="fas fa-magnifying-glass"></i> <span>Mencari</span>
+        </button>
+    </div>
+</nav>
+
+<div class="container">
+    <main class="main-content">
+
+        <!-- ===== HOME (BERANDA) – DEFAULT ===== -->
+        <div class="tab-content active" id="tab-home">
+
+            <!-- HERO CARD -->
+            <div class="card hero-card">
+                <div class="hero-mark"><i class="fas fa-hand-holding-heart"></i></div>
+                <h1>Barang hilang, bukan berarti hilang selamanya.</h1>
+                <p class="lede">
+                    GetBack AI mempertemukan pemilik barang hilang dengan penemunya lewat pencocokan cerdas.
+                    <strong>Laporkan. Temukan. Kembalikan.</strong>
+                </p>
+            </div>
+
+            <!-- LATAR BELAKANG -->
+            <div class="card">
+                <span class="card-eyebrow ochre"><i class="fas fa-lightbulb"></i> Latar Belakang</span>
+                <div class="card-title">Kenapa GetBack AI ada</div>
+                <p class="card-desc">
+                    Setiap hari, ribuan barang hilang di tempat umum — dompet, ponsel, kunci, dokumen penting.
+                    Pemilik kesulitan mencari, sementara penemu bingung harus mengembalikan ke mana.
+                    <strong>GetBack AI</strong> hadir untuk menjembatani keduanya dengan teknologi pencocokan cerdas,
+                    sehingga proses pengembalian menjadi lebih cepat, mudah, dan terpercaya.
+                </p>
+            </div>
+
+            <!-- TUJUAN APLIKASI -->
+            <div class="card">
+                <span class="card-eyebrow pine"><i class="fas fa-bullseye"></i> Tujuan Kami</span>
+                <div class="card-title">Memperbesar peluang barang kembali</div>
+                <p class="card-desc">Kami fokus pada empat hal yang benar-benar berpengaruh:</p>
+                <ul class="goal-list">
+                    <li><i class="fas fa-circle-check"></i> Pelaporan barang ditemukan yang lengkap dengan foto & detail</li>
+                    <li><i class="fas fa-circle-check"></i> Pencarian berbasis AI yang membandingkan kemiripan deskripsi, warna, merek, dan kategori</li>
+                    <li><i class="fas fa-circle-check"></i> Komunitas saling bantu tanpa biaya — gratis untuk semua</li>
+                    <li><i class="fas fa-circle-check"></i> Privasi terjaga: informasi kontak hanya ditampilkan setelah kecocokan terkonfirmasi</li>
+                </ul>
+            </div>
+
+            <!-- FITUR UTAMA -->
+            <div class="card">
+                <span class="card-eyebrow ochre"><i class="fas fa-star"></i> Fitur Utama</span>
+                <div class="card-title">Cara kerjanya</div>
+                <div>
+                    <div class="feature-row">
+                        <div class="feature-icon pine"><i class="fas fa-camera-retro"></i></div>
+                        <div>
+                            <strong>Unggah Foto Barang</strong>
+                            <span class="desc">Ambil hingga 6 foto untuk memudahkan identifikasi. AI kami bahkan mendeteksi warna dominan secara otomatis.</span>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <div class="feature-icon blue"><i class="fas fa-robot"></i></div>
+                        <div>
+                            <strong>Pencocokan Cerdas</strong>
+                            <span class="desc">Sistem otomatis membandingkan laporan barang hilang dengan database penemuan, menampilkan persentase kecocokan.</span>
+                        </div>
+                    </div>
+                    <div class="feature-row">
+                        <div class="feature-icon ochre"><i class="fas fa-shield-halved"></i></div>
+                        <div>
+                            <strong>Data Tersimpan Aman</strong>
+                            <span class="desc">Semua laporan tersimpan di cloud (Firebase) dan dapat diakses real-time oleh pencari barang.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AJAKAN / CALL TO ACTION -->
+            <div class="card cta-card">
+                <div class="cta-icon"><i class="fas fa-handshake"></i></div>
+                <div class="card-title">Siap Membantu?</div>
+                <p class="card-desc">
+                    Baik Anda yang kehilangan atau yang menemukan, <strong>GetBack AI</strong> siap menjadi penghubung.
+                    Mulai sekarang, gratis!
+                </p>
+                <button class="btn btn-ghost" onclick="switchTab('finder')">
+                    <i class="fas fa-upload"></i> Laporkan Barang Ditemukan
+                </button>
+            </div>
+
+        </div>
+
+        <!-- TAB 1: Penemu Barang (Finder) -->
+        <div class="tab-content" id="tab-finder">
+            <div class="card">
+                <span class="card-eyebrow pine"><i class="fas fa-box-open"></i> Lapor Temuan</span>
+                <div class="card-title">Laporkan Barang Ditemukan</div>
+                <p class="card-desc">Anda menemukan barang? Unggah minimal <strong>3 foto</strong> (maks 200KB/foto, total 1MB) dan isi identitas barang.</p>
+
+                <label style="font-weight:650;font-size:clamp(0.8rem,1.6vw,0.95rem);margin-bottom:4px;display:block;">
+                    Foto Barang (minimal 3 foto)
+                </label>
+                <div class="photo-upload-area" id="finder-photos">
+                    <div class="photo-slot" onclick="openPhotoModal('finder')" title="Tambah Foto">
+                        <span class="add-icon"><i class="fas fa-plus"></i></span>
+                    </div>
+                </div>
+                <input type="file" id="finder-photo-input" accept="image/*" multiple hidden onchange="handleFinderPhotos(event)">
+                <input type="file" id="finder-camera-input" accept="image/*" capture="environment" hidden onchange="handleFinderPhotos(event)">
+
+                <p class="photo-hint" id="finder-photo-hint">
+                    <i class="fas fa-camera"></i> Silakan unggah minimal <strong>3 foto</strong>. Foto ke-<span id="photo-count">0</span>/3
+                </p>
+
+                <div class="form-grid" style="margin-top:18px;">
+                    <div class="form-group">
+                        <label>Nama Penemu</label>
+                        <input type="text" id="finder-name" placeholder="Nama lengkap Anda">
+                    </div>
+                    <div class="form-group">
+                        <label>Kontak (HP/Email)</label>
+                        <input type="text" id="finder-contact" placeholder="No. HP atau Email">
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Barang</label>
+                        <input type="text" id="finder-item-name" placeholder="Contoh: Dompet Kulit Hitam">
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="finder-category">
+                            <option value="">Pilih Kategori</option>
+                            <option value="Elektronik">Elektronik</option>
+                            <option value="Dompet & Uang">Dompet & Uang</option>
+                            <option value="Tas & Koper">Tas & Koper</option>
+                            <option value="Pakaian">Pakaian</option>
+                            <option value="Aksesoris">Aksesoris</option>
+                            <option value="Kunci">Kunci</option>
+                            <option value="Dokumen">Dokumen</option>
+                            <option value="Perhiasan">Perhiasan</option>
+                            <option value="Sepatu">Sepatu</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Warna Dominan</label>
+                        <select id="finder-color">
+                            <option value="">Pilih Warna</option>
+                            <option value="Hitam">Hitam</option>
+                            <option value="Putih">Putih</option>
+                            <option value="Merah">Merah</option>
+                            <option value="Biru">Biru</option>
+                            <option value="Hijau">Hijau</option>
+                            <option value="Kuning">Kuning</option>
+                            <option value="Coklat">Coklat</option>
+                            <option value="Abu-abu">Abu-abu</option>
+                            <option value="Oranye">Oranye</option>
+                            <option value="Ungu">Ungu</option>
+                            <option value="Pink">Pink</option>
+                            <option value="Emas">Emas</option>
+                            <option value="Perak">Perak</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Merek (jika diketahui)</label>
+                        <input type="text" id="finder-brand" placeholder="Contoh: Samsung, Nike, Gucci...">
+                    </div>
+                    <div class="form-group">
+                        <label>Tempat Barang Akan Diletakkan</label>
+                        <input type="text" id="finder-location" placeholder="Misal: Kantor polisi, Security mall, Resepsionis...">
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi Detail</label>
+                        <textarea id="finder-description" placeholder="Jelaskan ciri-ciri barang: kondisi, ciri khusus, isi (untuk dompet/tas), ukuran, bahan, dll."></textarea>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-full" onclick="submitFoundItem()" style="margin-top:22px;">
+                    <i class="fas fa-paper-plane"></i> Kirim
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 2: Pencari Barang (Seeker) -->
+        <div class="tab-content" id="tab-seeker">
+            <div class="card">
+                <span class="card-eyebrow ochre"><i class="fas fa-magnifying-glass"></i> Cari Barang</span>
+                <div class="card-title">Cari Barang Hilang</div>
+                <p class="card-desc">Unggah foto barang Anda (opsional) dan isi detailnya. Sistem akan mencocokkan dengan database barang ditemukan.</p>
+
+                <label style="font-weight:650;font-size:clamp(0.8rem,1.6vw,0.95rem);margin-bottom:4px;display:block;">
+                    Foto Barang (opsional)
+                </label>
+                <div class="photo-upload-area" id="seeker-photos">
+                    <div class="photo-slot" onclick="openPhotoModal('seeker')" title="Tambah Foto">
+                        <span class="add-icon"><i class="fas fa-plus"></i></span>
+                    </div>
+                </div>
+                <input type="file" id="seeker-photo-input" accept="image/*" multiple hidden onchange="handleSeekerPhotos(event)">
+                <input type="file" id="seeker-camera-input" accept="image/*" capture="environment" hidden onchange="handleSeekerPhotos(event)">
+
+                <p class="photo-hint" id="seeker-photo-hint">
+                    <i class="fas fa-camera"></i> Unggah foto barang Anda jika ada (opsional). Foto terunggah: <span id="seeker-photo-count">0</span>
+                </p>
+
+                <div class="form-grid" style="margin-top:18px;">
+                    <div class="form-group">
+                        <label>Nama Barang</label>
+                        <input type="text" id="seeker-item-name" placeholder="Contoh: Dompet Kulit Hitam">
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <select id="seeker-category">
+                            <option value="">Pilih Kategori</option>
+                            <option value="Elektronik">Elektronik</option>
+                            <option value="Dompet & Uang">Dompet & Uang</option>
+                            <option value="Tas & Koper">Tas & Koper</option>
+                            <option value="Pakaian">Pakaian</option>
+                            <option value="Aksesoris">Aksesoris</option>
+                            <option value="Kunci">Kunci</option>
+                            <option value="Dokumen">Dokumen</option>
+                            <option value="Perhiasan">Perhiasan</option>
+                            <option value="Sepatu">Sepatu</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Warna Dominan</label>
+                        <select id="seeker-color">
+                            <option value="">Pilih Warna</option>
+                            <option value="Hitam">Hitam</option>
+                            <option value="Putih">Putih</option>
+                            <option value="Merah">Merah</option>
+                            <option value="Biru">Biru</option>
+                            <option value="Hijau">Hijau</option>
+                            <option value="Kuning">Kuning</option>
+                            <option value="Coklat">Coklat</option>
+                            <option value="Abu-abu">Abu-abu</option>
+                            <option value="Oranye">Oranye</option>
+                            <option value="Ungu">Ungu</option>
+                            <option value="Pink">Pink</option>
+                            <option value="Emas">Emas</option>
+                            <option value="Perak">Perak</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Merek (jika diketahui)</label>
+                        <input type="text" id="seeker-brand" placeholder="Contoh: Samsung, Nike, Gucci...">
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi Detail</label>
+                        <textarea id="seeker-description" placeholder="Jelaskan ciri-ciri barang hilang Anda: kondisi, ciri khusus, isi, ukuran, bahan, dll."></textarea>
+                    </div>
+                </div>
+                <button class="btn btn-accent btn-full" onclick="searchLostItem()" style="margin-top:22px;">
+                    <i class="fas fa-robot"></i> Cari
+                </button>
+
+                <div class="loading-overlay" id="loading-ai">
+                    <div class="spinner"></div>
+                    <p class="loading-text"><i class="fas fa-brain" style="color:var(--pine); margin-right:6px;"></i> AI sedang menganalisis kecocokan...</p>
+                    <p class="loading-sub">Membandingkan dengan database barang ditemukan</p>
+                </div>
+
+                <div class="results-section" id="search-results"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ===== MODAL GAMBAR ===== -->
+<div id="image-modal" class="modal-overlay" style="display:none;" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="document.getElementById('image-modal').style.display='none'"><i class="fas fa-times"></i></button>
+        <img class="large-preview" id="modal-image" src="" alt="Preview Foto">
+    </div>
+</div>
+
+<!-- ===== MODAL PILIH FOTO ===== -->
+<div id="photo-picker-modal" class="modal-overlay" style="display:none;" onclick="closePhotoPickerModal(event)">
+    <div class="modal" onclick="event.stopPropagation()" style="max-width: 340px; text-align: center;">
+        <button class="modal-close" onclick="closePhotoPickerModal()"><i class="fas fa-times"></i></button>
+        <h3 style="margin-bottom: 20px; font-family: var(--font-display);">Pilih Sumber Foto</h3>
+        <div style="display: flex; gap: 16px; justify-content: center;">
+            <button class="picker-option" onclick="pickFromCamera()">
+                <i class="fas fa-camera" style="font-size: 2rem;"></i>
+                <span>Kamera</span>
+            </button>
+            <button class="picker-option" onclick="pickFromGallery()">
+                <i class="fas fa-images" style="font-size: 2rem;"></i>
+                <span>Galeri</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase Modular SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCa6SDiR3v_8bMnIclPiXw2c19h5RWpD7A",
+        authDomain: "getback-49e73.firebaseapp.com",
+        projectId: "getback-49e73",
+        storageBucket: "getback-49e73.firebasestorage.app",
+        messagingSenderId: "408405708012",
+        appId: "1:408405708012:web:75d9a1c815d2e31b9029c9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.foundItems = [];
+    window.finderPhotos = [];
+    window.seekerPhotos = [];
+
+    function getBase64ByteSize(base64) {
+        let padding = 0;
+        if (base64.endsWith('==')) padding = 2;
+        else if (base64.endsWith('=')) padding = 1;
+        return (base64.length * 3) / 4 - padding;
+    }
+
+    window.showToast = function(message, type = 'success') {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+        toast.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3200);
+    };
+
+    // Firestore real-time listener
+    const q = query(collection(db, "foundItems"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+        window.foundItems = [];
+        snapshot.forEach(doc => {
+            window.foundItems.push({ id: doc.id, ...doc.data() });
+        });
+    }, (error) => {
+        console.error('Firestore error:', error);
+        window.showToast('Gagal memuat data dari server.', 'error');
+    });
+
+    async function saveItem(item) {
+        try {
+            await addDoc(collection(db, "foundItems"), item);
+            window.showToast('Barang berhasil dilaporkan!', 'success');
+        } catch(e) {
+            console.error('Error saving item:', e);
+            window.showToast('Gagal menyimpan data! Coba lagi.', 'error');
+        }
+    }
+
+    function compressImage(file, maxWidth = 300, maxBytes = 204800) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = async () => {
+                    const canvas = document.createElement('canvas');
+                    let quality = 0.6;
+                    let w = img.width, h = img.height;
+                    if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+                    if (h > maxWidth) { w = Math.round(w * maxWidth / h); h = maxWidth; }
+
+                    const ctx = canvas.getContext('2d');
+                    let base64 = null;
+
+                    while (quality >= 0.1) {
+                        canvas.width = w; canvas.height = h;
+                        ctx.drawImage(img, 0, 0, w, h);
+                        base64 = canvas.toDataURL('image/jpeg', quality);
+                        if (getBase64ByteSize(base64) <= maxBytes) {
+                            resolve(base64);
+                            return;
+                        }
+                        quality -= 0.1;
+                    }
+
+                    if (maxWidth > 200) {
+                        try {
+                            const smaller = await compressImage(file, 200, maxBytes);
+                            resolve(smaller);
+                        } catch { reject(new Error('Foto terlalu besar meskipun sudah dikompres.')); }
+                    } else {
+                        reject(new Error('Foto terlalu besar meskipun sudah dikompres.'));
+                    }
+                };
+                img.onerror = reject;
+                img.src = e.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function extractDominantColor(base64) {
+        return new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 30;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img,0,0,30,30);
+                const data = ctx.getImageData(0,0,30,30).data;
+                let r=0,g=0,b=0,count=0;
+                for (let i=0;i<data.length;i+=4) {
+                    const brightness = (data[i]+data[i+1]+data[i+2])/3;
+                    if (brightness>25 && brightness<230) {
+                        r+=data[i]; g+=data[i+1]; b+=data[i+2]; count++;
+                    }
+                }
+                if (!count) { r=128;g=128;b=128;count=1; }
+                resolve(rgbToColorName(Math.round(r/count),Math.round(g/count),Math.round(b/count)));
+            };
+            img.src = base64;
+        });
+    }
+    function rgbToColorName(r,g,b) {
+        const colors = [
+            {name:'Hitam',r:0,g:0,b:0},{name:'Putih',r:255,g:255,b:255},{name:'Merah',r:200,g:30,b:30},
+            {name:'Biru',r:30,g:60,b:200},{name:'Hijau',r:30,g:160,b:50},{name:'Kuning',r:230,g:200,b:30},
+            {name:'Coklat',r:120,g:70,b:35},{name:'Abu-abu',r:140,g:140,b:145},{name:'Oranye',r:230,g:120,b:30},
+            {name:'Ungu',r:130,g:40,b:180},{name:'Pink',r:230,g:120,b:160},{name:'Emas',r:200,g:160,b:50},
+            {name:'Perak',r:180,g:185,b:195}
+        ];
+        let min=Infinity, closest='Abu-abu';
+        colors.forEach(c => { const d=Math.sqrt((r-c.r)**2+(g-c.g)**2+(b-c.b)**2); if(d<min){min=d;closest=c.name;} });
+        return closest;
+    }
+
+    let currentPhotoContext = 'finder';
+
+    window.openPhotoModal = function(context) {
+        currentPhotoContext = context;
+        document.getElementById('photo-picker-modal').style.display = 'flex';
+    };
+
+    window.closePhotoPickerModal = function(e) {
+        if (e && e.target !== document.getElementById('photo-picker-modal')) return;
+        document.getElementById('photo-picker-modal').style.display = 'none';
+    };
+
+    window.pickFromCamera = function() {
+        closePhotoPickerModal();
+        const inputId = currentPhotoContext === 'finder' ? 'finder-camera-input' : 'seeker-camera-input';
+        document.getElementById(inputId).click();
+    };
+
+    window.pickFromGallery = function() {
+        closePhotoPickerModal();
+        const inputId = currentPhotoContext === 'finder' ? 'finder-photo-input' : 'seeker-photo-input';
+        document.getElementById(inputId).click();
+    };
+
+    window.handleFinderPhotos = async function(event) {
+        const files = Array.from(event.target.files);
+        const MAX_TOTAL_BYTES = 1000000;
+        let currentTotal = window.finderPhotos.reduce((sum, p) => sum + getBase64ByteSize(p), 0);
+
+        if (window.finderPhotos.length + files.length > 6) {
+            window.showToast('Maksimal 6 foto.', 'error');
+            event.target.value = '';
+            return;
+        }
+
+        for (const f of files) {
+            if (!f.type.startsWith('image/')) continue;
+            try {
+                const compressed = await compressImage(f, 300, 204800);
+                const newSize = getBase64ByteSize(compressed);
+                if (currentTotal + newSize > MAX_TOTAL_BYTES) {
+                    window.showToast('Total foto melebihi 1 MB! Foto terakhir tidak dapat diunggah.', 'error');
+                    continue;
+                }
+                window.finderPhotos.push(compressed);
+                currentTotal += newSize;
+            } catch(e) {
+                window.showToast('Gagal mengompres foto: ' + (e.message || 'ukuran terlalu besar'), 'error');
+            }
+        }
+        event.target.value = '';
+        renderFinderPhotos();
+    };
+
+    function renderFinderPhotos() {
+        const container = document.getElementById('finder-photos');
+        container.innerHTML = '';
+        window.finderPhotos.forEach((p,i) => {
+            const slot = document.createElement('div');
+            slot.className = 'photo-slot filled';
+            slot.innerHTML = `<img src="${p}" alt="Foto ${i+1}"><button class="delete-photo" onclick="event.stopPropagation();window.removeFinderPhoto(${i})"><i class="fas fa-times"></i></button>`;
+            slot.onclick = e => { if(e.target.tagName!=='BUTTON') window.openImageModal(p); };
+            container.appendChild(slot);
+        });
+        if (window.finderPhotos.length<6) {
+            const add = document.createElement('div');
+            add.className='photo-slot';
+            add.innerHTML='<span class="add-icon"><i class="fas fa-plus"></i></span>';
+            add.onclick=()=>openPhotoModal('finder');
+            container.appendChild(add);
+        }
+        const hint = document.getElementById('finder-photo-hint');
+        const cnt = document.getElementById('photo-count');
+        cnt.textContent = window.finderPhotos.length;
+        if (window.finderPhotos.length<3) {
+            hint.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> Silakan unggah minimal <strong>3 foto</strong>. Foto ke-<span id="photo-count">${window.finderPhotos.length}</span>/3`;
+        } else {
+            hint.innerHTML = `<i class="fas fa-check-circle" style="color:var(--success);"></i> Foto terunggah: <strong>${window.finderPhotos.length}</strong> (minimal 3 terpenuhi)`;
+        }
+    }
+    window.removeFinderPhoto = function(index) { window.finderPhotos.splice(index,1); renderFinderPhotos(); };
+
+    window.handleSeekerPhotos = async function(event) {
+        const files = Array.from(event.target.files);
+        const MAX_TOTAL_BYTES = 1000000;
+        let currentTotal = window.seekerPhotos.reduce((sum, p) => sum + getBase64ByteSize(p), 0);
+
+        if (window.seekerPhotos.length + files.length > 6) {
+            window.showToast('Maksimal 6 foto.', 'error');
+            event.target.value = '';
+            return;
+        }
+
+        for (const f of files) {
+            if (!f.type.startsWith('image/')) continue;
+            try {
+                const compressed = await compressImage(f, 300, 204800);
+                const newSize = getBase64ByteSize(compressed);
+                if (currentTotal + newSize > MAX_TOTAL_BYTES) {
+                    window.showToast('Total foto melebihi 1 MB! Foto terakhir tidak dapat diunggah.', 'error');
+                    continue;
+                }
+                window.seekerPhotos.push(compressed);
+                currentTotal += newSize;
+            } catch(e) {
+                window.showToast('Gagal mengompres foto: ' + (e.message || 'ukuran terlalu besar'), 'error');
+            }
+        }
+        event.target.value = '';
+        renderSeekerPhotos();
+    };
+
+    function renderSeekerPhotos() {
+        const container = document.getElementById('seeker-photos');
+        container.innerHTML = '';
+        window.seekerPhotos.forEach((p,i) => {
+            const slot = document.createElement('div');
+            slot.className = 'photo-slot filled';
+            slot.innerHTML = `<img src="${p}" alt="Foto ${i+1}"><button class="delete-photo" onclick="event.stopPropagation();window.removeSeekerPhoto(${i})"><i class="fas fa-times"></i></button>`;
+            slot.onclick = e => { if(e.target.tagName!=='BUTTON') window.openImageModal(p); };
+            container.appendChild(slot);
+        });
+        if (window.seekerPhotos.length<6) {
+            const add = document.createElement('div');
+            add.className='photo-slot';
+            add.innerHTML='<span class="add-icon"><i class="fas fa-plus"></i></span>';
+            add.onclick=()=>openPhotoModal('seeker');
+            container.appendChild(add);
+        }
+        const hint = document.getElementById('seeker-photo-hint');
+        const cnt = document.getElementById('seeker-photo-count');
+        cnt.textContent = window.seekerPhotos.length;
+        hint.innerHTML = `<i class="fas fa-camera"></i> Unggah foto barang Anda jika ada (opsional). Foto terunggah: <strong>${window.seekerPhotos.length}</strong>`;
+    }
+    window.removeSeekerPhoto = function(index) { window.seekerPhotos.splice(index,1); renderSeekerPhotos(); };
+
+    window.openImageModal = function(src) {
+        document.getElementById('modal-image').src = src;
+        document.getElementById('image-modal').style.display = 'flex';
+    };
+    window.closeModal = function(e) {
+        if (e.target === document.getElementById('image-modal')) document.getElementById('image-modal').style.display = 'none';
+    };
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            document.getElementById('image-modal').style.display = 'none';
+            document.getElementById('photo-picker-modal').style.display = 'none';
+        }
+    });
+
+    window.submitFoundItem = async function() {
+        const name = document.getElementById('finder-name').value.trim();
+        const contact = document.getElementById('finder-contact').value.trim();
+        const itemName = document.getElementById('finder-item-name').value.trim();
+        const category = document.getElementById('finder-category').value;
+        const color = document.getElementById('finder-color').value;
+        const brand = document.getElementById('finder-brand').value.trim();
+        const location = document.getElementById('finder-location').value.trim();
+        const desc = document.getElementById('finder-description').value.trim();
+
+        if (!name||!contact||!itemName||!category||!color||!desc) {
+            return window.showToast('Mohon lengkapi semua kolom!', 'error');
+        }
+        if (window.finderPhotos.length < 3) {
+            return window.showToast('Minimal 3 foto barang!', 'error');
+        }
+
+        let detectedColors = [];
+        for (const p of window.finderPhotos) {
+            try { detectedColors.push(await extractDominantColor(p)); } catch(e){}
+        }
+
+        const newItem = {
+            type: 'found',
+            finderName: name,
+            finderContact: contact,
+            itemName,
+            category,
+            color,
+            brand,
+            location: location || '',
+            description: desc,
+            photos: [...window.finderPhotos],
+            detectedColors,
+            createdAt: serverTimestamp()
+        };
+        await saveItem(newItem);
+
+        ['finder-name','finder-contact','finder-item-name','finder-category','finder-color','finder-brand','finder-location','finder-description'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        window.finderPhotos = [];
+        renderFinderPhotos();
+    };
+
+    window.closeAllDetails = function() {
+        document.querySelectorAll('.result-detail').forEach(d => d.style.display = 'none');
+        document.querySelectorAll('.toggle-hint').forEach(h => h.textContent = 'Klik untuk lihat detail ▼');
+    };
+
+    function extractKeywords(t) {
+        const stop = new Set(['dan','di','ke','dari','yang','ini','itu','dengan','pada','untuk','adalah','saya','ada','juga','sudah','atau','bisa','akan','tidak','barang','warna','merk','merek','kondisi','ciri','sangat','lebih','the','and','is','in','of','a','an','to','it','for','with']);
+        return (t||'').toLowerCase().replace(/[^\w\s]/g,' ').split(/\s+/).filter(w=>w.length>2 && !stop.has(w));
+    }
+    function levenshteinSimilarity(a,b) {
+        const la = a.length, lb = b.length;
+        if (!la&&!lb) return 1; if (!la||!lb) return 0;
+        const m = Array.from({length:la+1}, (_,i) => [i]);
+        for (let j=0; j<=lb; j++) m[0][j] = j;
+        for (let i=1; i<=la; i++) {
+            for (let j=1; j<=lb; j++) {
+                m[i][j] = Math.min(m[i-1][j]+1, m[i][j-1]+1, m[i-1][j-1] + (a[i-1]===b[j-1]?0:1));
+            }
+        }
+        return 1 - m[la][lb] / Math.max(la, lb);
+    }
+
+    function calculateSimilarity(a,b) {
+        const ka = extractKeywords(a), kb = extractKeywords(b);
+        if (!ka.length && !kb.length) return 0.5;
+        if (!ka.length || !kb.length) return 0;
+        const sa = new Set(ka), sb = new Set(kb);
+        let overlap = 0;
+        for (const w of sa) {
+            if (sb.has(w)) overlap++;
+            else for (const w2 of sb) { if (levenshteinSimilarity(w,w2) > 0.75) { overlap+=0.6; break; } }
+        }
+        return Math.min(overlap / Math.max(new Set([...ka, ...kb]).size * 0.6, 1), 1);
+    }
+
+    window.searchLostItem = async function() {
+        window.closeAllDetails();
+
+        const itemName = document.getElementById('seeker-item-name').value.trim();
+        const category = document.getElementById('seeker-category').value;
+        const color = document.getElementById('seeker-color').value;
+        const brand = document.getElementById('seeker-brand').value.trim();
+        const desc = document.getElementById('seeker-description').value.trim();
+
+        if (!itemName||!category||!color||!desc) {
+            return window.showToast('Mohon lengkapi semua kolom!', 'error');
+        }
+        if (!window.foundItems.length) return window.showToast('Database barang kosong.', 'error');
+
+        document.getElementById('loading-ai').classList.add('active');
+        document.getElementById('search-results').innerHTML = '';
+        await new Promise(r => setTimeout(r, 1800 + Math.random() * 1200));
+
+        let seekerColor = null;
+        if (window.seekerPhotos.length > 0) {
+            try { seekerColor = await extractDominantColor(window.seekerPhotos[0]); } catch(e){}
+        }
+
+        const results = window.foundItems.map(item => {
+            let score = 0;
+            if (item.category === category) score += 25;
+            else {
+                const overlap = item.category.toLowerCase().split(/[\s&]+/).filter(w => category.toLowerCase().split(/[\s&]+/).includes(w) && w.length>2).length;
+                if (overlap) score += Math.min(overlap*8, 15);
+            }
+            if (item.color === color) score += 20;
+            else if (seekerColor && item.detectedColors?.includes(seekerColor)) score += 15;
+            else if (seekerColor && item.color === seekerColor) score += 12;
+            else if (item.detectedColors?.includes(color)) score += 10;
+
+            if (item.brand && brand) {
+                const b1 = item.brand.toLowerCase(), b2 = brand.toLowerCase();
+                if (b1 === b2) score += 15;
+                else if (b1.includes(b2) || b2.includes(b1)) score += 10;
+                else if (levenshteinSimilarity(b1, b2) > 0.7) score += 7;
+            }
+            score += Math.round(calculateSimilarity(item.description, desc) * 25);
+            score += Math.round(calculateSimilarity(item.itemName, itemName) * 10);
+            return { ...item, matchPercentage: Math.min(Math.round(score), 100) };
+        }).sort((a,b) => b.matchPercentage - a.matchPercentage);
+
+        document.getElementById('loading-ai').classList.remove('active');
+        renderResults(results);
+    };
+
+    function renderResults(results) {
+        const container = document.getElementById('search-results');
+        // Hanya tampilkan kecocokan ≥ 50% (diubah dari 15 menjadi 50)
+        const valid = results.filter(r => r.matchPercentage >= 50);
+        if (!valid.length) {
+            container.innerHTML = `<div class="no-results"><span class="icon-big"><i class="far fa-frown-open"></i></span><h3>Tidak Ada Kecocokan</h3><p>Maaf, belum ada barang ditemukan yang cocok dengan kriteria Anda.</p></div>`;
+            return;
+        }
+        const top = valid.slice(0,8);
+        container.innerHTML = `<h3 class="results-heading"><i class="fas fa-list-check" style="color:var(--pine);"></i> Ditemukan <strong>${top.length}</strong> Kecocokan</h3>` +
+            top.map(item => {
+                let cls = 'match-low';
+                if (item.matchPercentage >= 70) cls = 'match-high';
+                else if (item.matchPercentage >= 40) cls = 'match-medium';
+                return `<div class="result-card ${cls}">
+                    <span class="match-badge"><span class="pct">${item.matchPercentage}%</span><span class="lbl">Cocok</span></span>
+                    <h4>${escapeHtml(item.itemName)}</h4>
+                    <p class="result-sub">${escapeHtml(item.category)} · ${escapeHtml(item.color)}</p>
+                    <div class="result-photos">${item.photos.map(p => `<img src="${p}" onclick="event.stopPropagation();window.openImageModal('${p.replace(/'/g,"\\'")}')">`).join('')}</div>
+                    <div class="result-detail" style="display:none;margin-top:clamp(10px,1.8vw,16px);border-top:1px solid var(--line-soft);padding-top:clamp(10px,1.8vw,16px);">
+                        <div class="result-info">
+                            <div><span>Kategori:</span> <strong>${escapeHtml(item.category)}</strong></div>
+                            <div><span>Warna:</span> <strong>${escapeHtml(item.color)}</strong></div>
+                            <div><span>Merek:</span> <strong>${escapeHtml(item.brand||'-')}</strong></div>
+                            ${item.location ? `<div><span>Lokasi:</span> <strong>${escapeHtml(item.location)}</strong></div>` : ''}
+                        </div>
+                        <p style="margin-top:8px;"><strong>Deskripsi:</strong> ${escapeHtml(item.description)}</p>
+                        <p style="color:var(--success);margin-top:6px;"><i class="fas fa-phone-alt"></i> Hubungi: <strong>${escapeHtml(item.finderName)}</strong> – ${escapeHtml(item.finderContact)}</p>
+                        ${item.detectedColors?.length ? `<p style="font-family:var(--font-mono);font-size:clamp(0.68rem,1.3vw,0.76rem);color:var(--ink-faint);margin-top:6px;"><i class="fas fa-palette"></i> Warna terdeteksi AI: ${item.detectedColors.join(', ')}</p>` : ''}
+                    </div>
+                    <p class="toggle-hint" style="font-size:clamp(0.7rem,1.3vw,0.8rem);color:var(--dusty-blue);margin-top:8px;cursor:pointer;font-weight:600;" onclick="window.toggleDetail(this.parentElement)">Klik untuk lihat detail ▼</p>
+                </div>`;
+            }).join('');
+    }
+
+    window.toggleDetail = function(card) {
+        const detail = card.querySelector('.result-detail');
+        const hint = card.querySelector('.toggle-hint');
+        if (detail.style.display === 'none' || !detail.style.display) {
+            detail.style.display = 'block';
+            if (hint) hint.textContent = 'Klik untuk lihat singkat ▲';
+        } else {
+            detail.style.display = 'none';
+            if (hint) hint.textContent = 'Klik untuk lihat detail ▼';
+        }
+    };
+
+    function escapeHtml(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+
+    // ===== TAB SWITCHING (with Home) =====
+    window.switchTab = function(tabId) {
+        document.querySelectorAll('.tab-btn-inline').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+
+        const targetBtn = document.querySelector(`.tab-btn-inline[data-tab="${tabId}"]`);
+        if (targetBtn) targetBtn.classList.add('active');
+        const targetTab = document.getElementById('tab-' + tabId);
+        if (targetTab) targetTab.classList.add('active');
+
+        window.closeAllDetails();
+        document.querySelector('.main-content').scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.querySelectorAll('.tab-btn-inline').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabId = this.dataset.tab;
+            switchTab(tabId);
+        });
+    });
+
+    // Initialize
+    renderFinderPhotos();
+    renderSeekerPhotos();
+</script>
+</body>
+</html>
